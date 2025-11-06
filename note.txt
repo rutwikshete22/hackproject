@@ -1,0 +1,55 @@
+NOTE: What to remove or replace when you wire the real backend
+
+1) Dummy data layer (remove after backend)
+- src/data.js
+  - Purpose: in-memory dummy data and delay().
+  - Action: delete this file and update all Redux thunks to call your backend (see README for axios examples).
+- public/data/seed.json
+  - Purpose: initial mock JSON (no longer used).
+  - Action: delete.
+
+2) Redux thunks to change (point them to backend)
+- src/store/slices/dashboardSlice.js → fetchDashboard()
+- src/store/slices/alertsSlice.js → fetchAlerts()
+- src/store/slices/servicesSlice.js → fetchOutages()
+- src/store/slices/notificationsSlice.js → fetchNotifications()
+- src/store/slices/routesSlice.js → fetchRoutes()
+- src/store/slices/localServicesSlice.js → fetchLocalServices()
+- src/store/slices/reportsSlice.js → submitReport()
+  - Replace uid() + local state with server-generated ticket id.
+
+3) Report flow (temporary pieces to remove/replace)
+- src/pages/ReportIssue.jsx
+  - Replaces FileReader/base64 preview with a real upload (FormData) to your API.
+  - Send {category, description, lat, lng, file} to backend; backend returns {ticketId}.
+- src/pages/TicketDetails.jsx
+  - Currently reads from Redux. Replace with GET /tickets/:id.
+
+4) Dev-only/optional items
+- src/main.jsx service worker unregistration block
+  - Currently unregisters SW to avoid caching in dev.
+  - When production-ready, remove this block and register a real service worker or keep none.
+- public/sw.js
+  - Simple demo cache only. Safe to delete if you don’t want offline.
+
+5) Unused or placeholder components you can delete if not needed
+- src/components/DashboardCard.jsx (not used by the current UI).
+- src/pages/Settings.jsx (placeholder page).
+- src/components/RequireProfile.jsx (optional guard; remove if backend enforces onboarding elsewhere).
+- src/pages/Profile.jsx (placeholder; replace with real profile page or remove).
+
+6) Utility cleanup
+- src/utils/storage.js
+  - Only uid() is used now. The storage helper is not used anywhere.
+  - Option A: keep file but remove the storage object and export only uid().
+  - Option B: delete file and switch to server-provided ids.
+
+7) Icons/logos
+- All icons currently load from public URLs (PNG). They can stay; swap URLs if you have a brand pack.
+
+8) After migration sanity checklist
+- Remove src/data.js and public/data/seed.json.
+- All slices call axios → your API.
+- ReportIssue posts to backend; TicketDetails loads by id.
+- Decide on SW/manifest strategy (keep manifest; SW optional).
+- Run through: Onboarding → Home → Report Issue → Ticket Details → Notifications.

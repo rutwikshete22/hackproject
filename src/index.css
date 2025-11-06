@@ -1,0 +1,4 @@
+/* Basic global layout tweaks */
+@import "tailwindcss";
+
+:root { color-scheme: light dark; }
